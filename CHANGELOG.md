@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.1
+
+- Dọn thêm cache CEF ở `%LOCALAPPDATA%\Steam\htmlcache` — trước đây tool chỉ dọn `htmlcache` trong thư mục cài Steam, nên tab Store/Community vẫn hiện trang lỗi `-7/-101/-105` dù đã chạy tool.
+- Log ghi rõ từng cache đã làm mới.
+
 ## 2.1.0
 
 - Thêm mục menu `4` / `-Mode ui`: sửa lỗi giao diện Steam (cửa sổ trắng, đơ, `steamwebhelper` không phản hồi, "Failed to load steamui.dll") bằng cách đổi tên `steamui.dll` để Steam tải lại (bản cũ giữ lại).
