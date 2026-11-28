@@ -20,7 +20,7 @@ param(
     [ValidateSet('vi', 'en')][string]$Lang
 )
 
-$ScriptVersion = '2.1.0'
+$ScriptVersion = '2.1.1'
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
 
@@ -443,18 +443,27 @@ Step (T 'step4')
 if (-not $steamPath) { Warn (T 'steam_missing') }
 else {
     $stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
-    $dirs = @('htmlcache', 'appcache', 'config\htmlcache')
-    if ($Deep) { $dirs += 'depotcache' }
-    foreach ($rel in $dirs) {
-        $dir = Join-Path $steamPath $rel
-        if (-not (Test-Path -LiteralPath $dir)) { continue }
-        if ($dryRun) { Info (T 'sim_cache' @($rel)) }
+    # Cache trong thu muc cai Steam + cache CEF nam trong %LOCALAPPDATA%\Steam
+    # (cache CEF moi la thu lam trang store/community trong client bao loi -7/-101/-105)
+    $cacheDirs = @(
+        (Join-Path $steamPath 'htmlcache'),
+        (Join-Path $steamPath 'appcache'),
+        (Join-Path $steamPath 'config\htmlcache')
+    )
+    if ($env:LOCALAPPDATA) { $cacheDirs += (Join-Path $env:LOCALAPPDATA 'Steam\htmlcache') }
+    if ($Deep) { $cacheDirs += (Join-Path $steamPath 'depotcache') }
+
+    foreach ($dir in $cacheDirs) {
+        if (-not $dir -or -not (Test-Path -LiteralPath $dir)) { continue }
+        $label = $dir
+        if ($dir.StartsWith($steamPath, [StringComparison]::OrdinalIgnoreCase)) { $label = $dir.Substring($steamPath.Length).TrimStart('\') }
+        if ($dryRun) { Info (T 'sim_cache' @($label)) }
         else {
             try {
                 Rename-Item -LiteralPath $dir -NewName ((Split-Path $dir -Leaf) + ".old_$stamp") -Force
                 New-Item -ItemType Directory -Path $dir -Force | Out-Null
-                Ok (T 'cache_done' @($rel)); $script:Fixes++
-            } catch { Fail (T 'cache_fail' @($rel, $_.Exception.Message)) }
+                Ok (T 'cache_done' @($label)); $script:Fixes++
+            } catch { Fail (T 'cache_fail' @($label, $_.Exception.Message)) }
         }
     }
     # don backup cu, giu 2 ban moi nhat moi noi

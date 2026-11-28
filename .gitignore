@@ -10,3 +10,4 @@ dns-backup.json
 # Tam
 _stage/
 *.tmp
+_gh/
